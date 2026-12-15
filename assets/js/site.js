@@ -65,104 +65,15 @@
   askBox.addEventListener('click', e => { if (e.target === askBox || e.target.closest('[data-close]')) askBox.close(); });
 
   const action = (p, cls = '') => can(p) ? `<button type="button" class="btn ${cls}" data-add="${p.id}" aria-label="Add ${p.name} to bag">Add to bag</button>` : `<button type="button" class="btn ${cls}" data-notify="${p.id}" aria-label="Notify me about ${p.name}">Notify me</button>`;
-  const card = p => `<article class="card" data-cat="${p.cat}" style="--tint:${p.tint}"><div class="vis">${bottle(p.id, 'q', 'loading="lazy"')}${bottle(p.id, 'f', 'loading="lazy"')}</div><h3 class="name"><a href="product.html?id=${p.id}">${p.name}</a></h3><p>${p.format ? `${p.line}. ${p.format}` : p.line}</p><div class="row"><span>${can(p) ? price(p) : p.packs ? `${price(p)}, coming soon` : 'Coming soon'}</span>${action(p)}</div></article>`;
+  const card = p => `<article class="card" data-cat="${p.cat}" style="--tint:${p.tint}"><div class="vis">${bottle(p.id, 'q', 'loading="lazy"')}${bottle(p.id, 'f', 'loading="lazy"')}</div><h3 class="name"><a href="product.html?id=${p.id}">${p.name}</a></h3><p>${p.line}. ${p.format}</p><div class="row"><span>${can(p) ? price(p) : p.packs ? `${price(p)}, coming soon` : 'Coming soon'}</span>${action(p)}</div></article>`;
   const ranked = P;
-
-  /* turntable: 48 real renders per product, loaded only when needed */
-  const STEP = 7.5, cache = {};
-  const frames = id => cache[id] ||= Array.from({ length: 48 }, (_, k) => { const i = new Image(); i.src = `assets/spin/${id}/${String(k).padStart(2, '0')}.webp`; return i; });
-  /* the same turn with extra in-between angles near the front, where it moves slowest; position = key * 7.5 degrees */
-  const near0 = [.2, .4, .6, .8, 1.33, 1.67, 2.5], KEYS = [...Array(49).keys(), ...near0, ...near0.map(k => 48 - k)].sort((a, b) => a - b), fineCache = {};
-  const fine = id => fineCache[id] ||= KEYS.map(k => { if (Number.isInteger(k)) return frames(id)[k % 48]; const i = new Image(); i.src = `assets/spin/${id}/${String(Math.round(k * 100)).padStart(4, '0')}.webp`; return i; });
-  const spinner = (host, id) => {
-    const c = document.createElement('canvas'); c.className = 'turn'; c.width = 640; c.height = 960; c.setAttribute('aria-hidden', 'true'); host.append(c);
-    const x = c.getContext('2d'); let a = 0, raf = 0;
-    const show = v => { a = v; const k = ((Math.round(v / STEP) % 48) + 48) % 48, f = frames(id)[k]; if (f.complete && f.naturalWidth) { x.clearRect(0, 0, 640, 960); x.drawImage(f, 0, 0, 640, 960); host.classList.add('turning'); } };
-    const rest = () => { if (((Math.round(a / STEP) % 48) + 48) % 48 === 0) host.classList.remove('turning'); };
-    return { load: () => frames(id), get angle() { return a; }, show, stop: () => cancelAnimationFrame(raf),
-      to(v, ms = 900) { cancelAnimationFrame(raf); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(v); rest(); return; } frames(id); const s = a, t0 = performance.now(); const go = t => { const p = Math.min(1, Math.max(0, (t - t0) / ms)), e = p < .5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2; show(s + (v - s) * e); p < 1 ? raf = requestAnimationFrame(go) : rest(); }; raf = requestAnimationFrame(go); } };
-  };
-
-  /* click a bottle: it turns and glides into its place on the product page, which forms around it.
-     Nothing is loaded in between; the back button plays the same move in reverse. */
-  const home = $('#main'), still = matchMedia('(prefers-reduced-motion: reduce)');
-  const settle = new Set(), smooth = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * t * (t * (t * 6 - 15) + 10);
-  let view = null, busy = false, came = null;
-
-  /* one clock for turn, position and size, so there is never a pause between them */
-  const glide = (id, front, from, to, side, ms, onFrame = () => {}) => new Promise(done => {
-    const c = document.createElement('canvas'), big = from.width > to.width ? from : to, d = Math.min(devicePixelRatio || 1, 2);
-    c.className = 'flyer'; c.setAttribute('aria-hidden', 'true'); c.width = Math.round(big.width * d); c.height = Math.round(big.height * d);
-    c.style.width = big.width + 'px'; c.style.height = big.height + 'px';
-    const x = c.getContext('2d'), f = fine(id), last = KEYS.length - 1, pic = []; pic[0] = pic[last] = front; let over = false, t0;
-    for (let n = 1; n < last; n++) { const k = side > 0 ? n : last - n; f[k].decode().then(() => createImageBitmap(f[k])).then(b => { over ? b.close() : pic[k] = b; }).catch(() => {}); }
-    const put = (k, a) => { x.globalAlpha = a; x.drawImage(pic[k], 0, 0, c.width, c.height); };
-    const draw = turn => { const v = side > 0 ? turn * 48 : 48 - turn * 48; const i = KEYS.filter(k => k <= v).length - 1; const j = Math.min(last, i + 1), mix = j > i ? (v - KEYS[i]) / (KEYS[j] - KEYS[i]) : 0;
-      if (!pic[i]) return; x.clearRect(0, 0, c.width, c.height); put(i, 1); if (mix > .02 && pic[j]) put(j, mix); };
-    const place = e => { const w = from.width + (to.width - from.width) * e; c.style.transform = `translate3d(${from.left + (to.left - from.left) * e}px,${from.top + (to.top - from.top) * e}px,0) scale(${w / big.width})`; };
-    draw(0); place(0); document.body.append(c);
-    const step = now => { t0 ??= now; const t = Math.min(1, (now - t0) / ms); draw(smooth(1 - (1 - Math.min(1, t / .96)) ** 1.3)); place(smooth(1 - (1 - Math.max(0, (t - .03) / .97)) ** 1.7)); onFrame(t);
-      if (t < 1) return requestAnimationFrame(step);
-      over = true; done(() => { c.remove(); pic.forEach(b => b.close?.()); }); };
-    requestAnimationFrame(step);
-  });
-
-  const mount = p => { view = document.createElement('main'); view.id = 'pv'; view.className = 'pv over'; view.style.top = hdr.offsetHeight + 'px'; view.style.setProperty('--hdr', hdr.offsetHeight + 'px'); home.after(view); product(view, p); };
-  const land = p => {
-    home.style.display = 'none'; view.classList.remove('over'); view.style.top = view.style.opacity = ''; scrollTo({ top: 0, behavior: 'instant' });
-    document.title = `${p.name} | Pineal Labs`; const h = $('h1', view); h.tabIndex = -1; h.focus({ preventScroll: true });
-    settle.forEach(f => f(p.id)); busy = false;
-  };
-  const visit = async (p, el, side = 1, push = true) => {
-    if (busy || view) return; busy = true;
-    const src = $('img', el); came = { el, y: scrollY, title: came?.title || document.title };
-    if (push) {
-      history.scrollRestoration = 'manual';
-      try { history.pushState({ pv: p.id }, '', `product.html?id=${p.id}`); } catch { history.pushState({ pv: p.id }, '', `#product=${p.id}`); } /* opened as a file, the address can only change after the # */
-      history.scrollRestoration = 'manual';
-    }
-    const from = src.getBoundingClientRect(); mount(p);
-    if (still.matches || !push) return land(p);
-    view.classList.add('arrive'); view.style.opacity = 0;
-    const spot = $('.spin', view), to = spot.getBoundingClientRect(); spot.style.visibility = 'hidden';
-    const fly = glide(p.id, src, from, to, side, 1120, t => { view.style.opacity = smooth(t / .44); }); el.style.visibility = 'hidden';
-    const end = await fly; await $('img', spot).decode().catch(() => {});
-    spot.style.visibility = ''; el.style.visibility = ''; land(p); requestAnimationFrame(() => requestAnimationFrame(end));
-  };
-  const leave = async () => {
-    if (!view || busy) return; busy = true;
-    const v = view, id = history.state?.pv || v.dataset.id, spot = $('.spin', v), from = spot.getBoundingClientRect(), { el, y, title } = came, src = $('img', el);
-    const seen = from.bottom > innerHeight * .35 && !still.matches, top = v.getBoundingClientRect().top;
-    v.classList.add('over'); v.classList.remove('arrive'); v.style.top = hdr.offsetHeight + 'px'; v.scrollTop = hdr.offsetHeight - top;
-    home.style.display = ''; scrollTo({ top: y, behavior: 'instant' }); settle.forEach(f => f()); document.title = title;
-    if (seen) {
-      spot.style.visibility = 'hidden'; const to = src.getBoundingClientRect(); el.style.visibility = 'hidden';
-      const end = await glide(v.dataset.id, $('img', spot), from, to, -1, 900, t => { v.style.opacity = 1 - smooth(t / .6); });
-      el.style.visibility = ''; requestAnimationFrame(() => requestAnimationFrame(end));
-    } else if (!still.matches) await v.animate({ opacity: [1, 0] }, { duration: 350, easing: 'ease', fill: 'forwards' }).finished;
-    v.remove(); view = null; busy = false; history.scrollRestoration = 'auto'; el.focus({ preventScroll: true });
-    if (history.state?.pv) location.reload();
-  };
-  if (here === 'home') {
-    const m = location.hash.match(/^#product=(\w+)/); if (m) { location.replace(`product.html?id=${m[1]}`); return; }
-    history.scrollRestoration = 'auto';
-    addEventListener('popstate', async e => {
-      const id = e.state?.pv;
-      while (busy) await new Promise(r => setTimeout(r, 40));
-      if (!id) return leave();
-      if (!view) visit(get(id), came.el, 1, false);
-    });
-    $('.skip').addEventListener('click', e => { if (view) { e.preventDefault(); $('h1', view).focus(); } });
-  } else if (here === 'product') { const at = location.pathname; addEventListener('popstate', () => { if (location.pathname !== at) location.reload(); }); }
-  const follow = (box, find) => box.addEventListener('click', e => { const a = e.target.closest('a[href^="product.html?id="]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); const id = a.href.split('id=')[1]; visit(get(id), find(id, a)); });
-  const sideOf = (e, el) => { const r = el.getBoundingClientRect(); return e.clientX && e.clientX < r.left + r.width / 2 ? -1 : 1; };
 
   /* hero shelf */
   const shelf = $('.shelf');
   if (shelf) {
     let cur = 0; const N = P.length, hero = $('.hero');
-    shelf.innerHTML = P.map((p, i) => `<button type="button" data-i="${i}" aria-label="See ${p.name}">${bottle(p.id, 'f')}</button>`).join('');
-    const els = $$('button', shelf); let warm;
+    shelf.innerHTML = P.map((p, i) => `<button type="button" data-i="${i}" aria-label="${p.name}">${bottle(p.id, 'f')}</button>`).join('');
+    const els = $$('button', shelf);
     const show = i => {
       cur = (i + N) % N; const p = P[cur], h = els[0].offsetHeight, gap = h * .375;
       els.forEach((el, k) => {
@@ -172,19 +83,16 @@
         if (jump) { el.offsetWidth; el.style.transition = ''; } el.style.opacity = 1; el.style.zIndex = 5 - a;
         el.setAttribute('aria-current', !a);
       });
-      theme(hero, p); clearTimeout(warm); warm = setTimeout(() => fine(P[cur].id), 350);
-      $('#now-name').textContent = p.name; $('#now-label').textContent = p.format ? `${p.line}. ${p.format}` : p.line;
+      theme(hero, p);
+      $('#now-name').textContent = p.name; $('#now-label').textContent = `${p.line}. ${p.format}`;
       $('#now-act').innerHTML = `<a class="link" href="product.html?id=${p.id}">Learn more</a>${action(p)}`;
     };
     let x0 = null, moved = false;
     shelf.addEventListener('pointerdown', e => { x0 = e.clientX; moved = false; });
     addEventListener('pointerup', e => { if (x0 == null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 40) { moved = true; show(cur - Math.sign(d) * Math.max(1, Math.min(3, Math.round(Math.abs(d) / (els[0].offsetHeight * .375))))); } });
-    shelf.addEventListener('click', e => { if (moved) { moved = false; return; } const b = e.target.closest('button'); if (!b) return; visit(P[+b.dataset.i], b, sideOf(e, b)); });
-    follow(hero, () => els[cur]);
-    settle.add(id => { const i = id ? P.findIndex(p => p.id === id) : cur; if (id) { if (shelf.contains(came.el)) cur = i; return; } shelf.classList.add('set'); show(cur); shelf.offsetWidth; requestAnimationFrame(() => shelf.classList.remove('set')); });
-    els.forEach((b, i) => b.addEventListener('pointerenter', () => fine(P[i].id)));
+    shelf.addEventListener('click', e => { if (moved) { moved = false; return; } const b = e.target.closest('button'); if (!b) return; +b.dataset.i === cur ? location.href = `product.html?id=${P[cur].id}` : show(+b.dataset.i); });
     $$('[data-step]').forEach(b => { b.innerHTML = arrow(+b.dataset.step); b.onclick = () => show(cur + +b.dataset.step); });
-    addEventListener('resize', () => { if (els[0].offsetHeight) show(cur); }); show(0);
+    addEventListener('resize', () => show(cur)); show(0);
   }
 
   /* lists with category tabs */
@@ -197,38 +105,17 @@
 
   $$('[data-only]').forEach(box => box.innerHTML = P.filter(p => p.cat === box.dataset.only).map(card).join(''));
 
-  /* stage: drag or tap to turn, tabs jump to a side */
-  const views = (el, p, big) => {
-    const tabs = [['Front', 0], ['Side', p.id === 'nr' ? 90 : 30], ...(p.id === 'nr' ? [] : [['Back', 180]]), ...(big && p.gummies ? [['With gummies', null]] : [])];
-    el.innerHTML = `<div class="spin" role="group" aria-label="${p.name}. Drag, or use the arrows, to turn it."><img class="bottle" src="${img(p.id, 'f')}" alt="${p.name}" width="720" height="1080" draggable="false"></div>${big && p.gummies ? `<img class="spill" src="assets/img/spill-${p.id}.webp" alt="${p.name} with a few pebble gummies" width="1500" height="1200">` : ''}
-      <button type="button" class="round prev" aria-label="Turn left">${arrow(-1)}</button><button type="button" class="round next" aria-label="Turn right">${arrow(1)}</button>
-      <div class="tabs" role="group" aria-label="Views">${tabs.map(([t], i) => `<button type="button" aria-pressed="${!i}">${t}</button>`).join('')}</div>`;
-    const box = $('.spin', el), s = spinner(box, p.id), b = $$('.tabs button', el);
-    const mark = i => b.forEach((y, j) => y.setAttribute('aria-pressed', i === j));
-    const near = v => { const d = ((v % 360) + 360) % 360, i = tabs.findIndex(t => t[1] != null && Math.abs(((d - t[1] + 540) % 360) - 180) < 12); mark(i); };
-    const turn = v => { el.classList.remove('gum'); s.to(v); near(v); };
-    b.forEach((x, i) => x.onclick = () => { if (tabs[i][1] == null) { el.classList.add('gum'); return mark(i); } const base = Math.round((s.angle - tabs[i][1]) / 360) * 360; turn(base + tabs[i][1]); });
-    $('.prev', el).onclick = () => turn(Math.round(s.angle / 45) * 45 - 45); $('.next', el).onclick = () => turn(Math.round(s.angle / 45) * 45 + 45);
-    let x0 = null, a0 = 0, moved = 0;
-    box.addEventListener('pointerdown', e => { x0 = e.clientX; a0 = s.angle; moved = 0; s.stop(); s.load(); box.setPointerCapture(e.pointerId); });
-    box.addEventListener('pointermove', e => { if (x0 == null) return; moved = e.clientX - x0; if (Math.abs(moved) > 3) { s.show(a0 + moved * .55); near(s.angle); } });
-    const up = e => { if (x0 == null) return; x0 = null; if (Math.abs(moved) < 6 && e.type === 'pointerup') { const r = box.getBoundingClientRect(); turn(Math.round(s.angle / 45) * 45 + (e.clientX < r.left + r.width / 2 ? -90 : 90)); } };
-    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
-    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { s.load(); o.disconnect(); } }, { rootMargin: '300px' }).observe(el);
+  /* stage with views (home and product) */
+  const views = (el, p, pill) => {
+    const v = [['f', 'Front'], ['q', 'Side'], ['b', 'Back']];
+    el.innerHTML = v.map(([k, t], i) => `<img class="bottle ${i ? '' : 'on'}" src="${img(p.id, k)}" alt="${p.name} bottle, ${t.toLowerCase()}" width="720" height="1080">`).join('')
+      + (pill && p.closeup ? `<img class="pill" src="assets/img/pill-${p.id}-0.webp" alt="${p.name}, close up" width="460" height="460">` : '')
+      + `<div class="tabs" role="group" aria-label="Views">${[...v.map(x => x[1]), ...(pill && p.closeup ? ['Close up'] : [])].map((t, i) => `<button type="button" aria-pressed="${!i}">${t}</button>`).join('')}</div>`;
+    const b = $$('button', el), im = $$('img', el);
+    b.forEach((x, i) => x.onclick = () => { b.forEach((y, j) => y.setAttribute('aria-pressed', i === j)); im.forEach((y, j) => y.classList.toggle('on', i === j)); });
     theme(el, p);
   };
   $$('[data-turn]').forEach(el => views(el, get(el.dataset.turn)));
-
-  /* line-up: one row of bottles, tap to turn */
-  const line = $('[data-line]');
-  if (line) {
-    const L = P.filter(p => p.cat === line.dataset.line);
-    line.innerHTML = L.map(p => `<figure><button type="button" aria-label="See ${p.name}">${bottle(p.id, 'f', 'loading="lazy"')}</button><figcaption><a class="name" href="product.html?id=${p.id}">${p.name}</a><span>${p.line}</span></figcaption></figure>`).join('');
-    $$('button', line).forEach((b, i) => { b.onpointerenter = () => fine(L[i].id); b.onclick = e => visit(L[i], b, sideOf(e, b)); });
-    follow(line, (id, a) => $('button', a.closest('figure')));
-  }
-
-  const pts = $('[data-points]'); if (pts) pts.innerHTML = PL.points.map(([t, d]) => `<div><h3>${t}</h3><p class="soft">${d}</p></div>`).join('');
 
   /* film */
   const film = $('.film video');
@@ -259,29 +146,29 @@
   }
 
   /* product page */
-  function product(pp, p) {
-    pp.dataset.id = p.id;
+  const pp = $('#product');
+  if (pp) {
+    const p = get(new URLSearchParams(location.search).get('id')) || P[0];
+    document.title = `${p.name} | Pineal Labs`;
     pp.innerHTML = `<div class="wrap buy"><div class="stage"></div><div class="stack">
       <div><h1 class="name">${p.name}</h1><p class="lead" style="margin-top:12px">${p.about}</p></div>
-      <ul class="sell">${(p.sell || PL.sell).map(t => `<li><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>${t}</li>`).join('')}</ul>
-      <dl class="facts"><div><dt>Format</dt><dd>${p.format || tbc()}</dd></div>${p.when ? `<div><dt>When</dt><dd>${p.when}</dd></div>` : ''}</dl>
+      <dl class="facts"><div><dt>Format</dt><dd>${p.format}</dd></div>${p.when ? `<div><dt>When</dt><dd>${p.when}</dd></div>` : ''}${p.use ? `<div><dt>How often</dt><dd>${p.use}</dd></div>` : ''}${p.melatonin ? `<div><dt>Melatonin</dt><dd>${p.melatonin}</dd></div>` : ''}</dl>
       ${p.packs ? `<fieldset class="plans"><legend class="sr">Choose a pack</legend>${p.packs.map(([k, c], i) => `<label><input type="radio" name="plan" value="${k} jar${k > 1 ? 's' : ''}" data-c="${c}" ${i ? '' : 'checked'}><span>${k} jar${k > 1 ? 's' : ''}<small>${k * 30} gummies</small></span><span style="flex:none;text-align:right">${inr(c)}${k > 1 ? `<small>${inr(Math.round(c / k))} a jar</small>` : ''}</span></label>`).join('')}</fieldset>` : ''}
       ${can(p) ? `<div class="addrow"><button type="button" class="btn" id="buy">Add to bag</button></div>` : `<div class="addrow"><button type="button" class="btn" id="buy" data-notify="${p.id}">Notify me when it is ready</button></div>`}
       <p class="soft">${p.packs ? `Planned prices. Subscribe and save ${PL.subscribe}. ` : 'Price to be confirmed. '}${can(p) ? '' : p.live ? `Launching in India, ${PL.launch}.` : 'Coming after our first launch.'}</p>
       </div></div>
-      <section class="section" style="background:var(--white)"><div class="wrap duo" style="align-items:start"><div class="stack"><h2>The full label, before you buy.</h2><p class="lead">${p.per ? 'This is our planned formula. It may change before the first batch is made.' : 'This product is still being planned. The details appear here once they are confirmed.'}</p></div>
-      <div class="acc"><details open><summary>Supplement facts</summary><dl class="facts"><div><dt>Serving size</dt><dd>${p.per || tbc()}</dd></div>${p.facts.map(([a, v]) => `<div><dt>${a}</dt><dd>${v || tbc()}</dd></div>`).join('')}</dl></details>
+      <section class="section" style="background:var(--white)"><div class="wrap duo" style="align-items:start"><div class="stack"><h2>The full label, before you buy.</h2><p class="lead">This is our planned formula. It may change before the first batch is made.</p></div>
+      <div class="acc"><details open><summary>Supplement facts</summary><dl class="facts"><div><dt>Serving size</dt><dd>${p.per}</dd></div>${p.facts.map(([a, v]) => `<div><dt>${a}</dt><dd>${v || tbc()}</dd></div>`).join('')}</dl></details>
       <details><summary>Other ingredients</summary><p>${p.other || tbc()}</p><p>Allergens: ${tbc()}</p></details>
       <details><summary>How to take it</summary><p>${p.directions || tbc()}</p></details>
       <details ${p.id === 'sl' ? 'open' : ''}><summary>Warnings</summary>${p.warnings ? `<ul>${p.warnings.map(w => `<li>${w}</li>`).join('')}</ul>` : `<p>${tbc()}</p>`}</details></div></div></section>
-      <section class="section"><div class="wrap"><div class="head"><h2>Also from Pineal Labs</h2><a class="link" href="shop.html">See all products</a></div></div><div class="rail">${P.filter(x => x.id !== p.id).slice(0, 6).map(card).join('')}</div></section>
+      <section class="section"><div class="wrap"><div class="head"><h2>Also from Pineal Labs</h2><a class="link" href="shop.html">See all products</a></div></div><div class="rail">${P.filter(x => x.id !== p.id).map(card).join('')}</div></section>
       <div class="bar"><div class="wrap"><span class="name">${p.name}</span>${action(p)}</div></div>`;
     views($('.stage', pp), p, true);
-    const buy = $('#buy', pp), bar = $('.bar', pp);
+    const buy = $('#buy');
     if (can(p)) buy.onclick = () => { const c = $('[name=plan]:checked'); add(p.id, 1, c.value, +c.dataset.c); open(); };
-    new IntersectionObserver(([e]) => bar.classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(buy);
-    new IntersectionObserver(([e]) => bar.style.display = e.isIntersecting ? 'none' : '').observe($('.ftr'));
+    new IntersectionObserver(([e]) => $('.bar').classList.toggle('on', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(buy);
+    new IntersectionObserver(([e]) => $('.bar').style.display = e.isIntersecting ? 'none' : '').observe($('.ftr'));
   }
-  if ($('#product')) { const p = get(new URLSearchParams(location.search).get('id')) || P[0]; document.title = `${p.name} | Pineal Labs`; product($('#product'), p); }
   if (location.hash) $(location.hash)?.scrollIntoView();
 })();

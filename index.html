@@ -3,81 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pineal Labs | The science of your body clock</title>
-<meta name="description" content="Calm for the evening, Sleep for bedtime, and nine supplements on the way.">
+<title>Pineal Labs | From dusk to night</title>
+<meta name="description" content="Calm for the evening, Sleep for bedtime. Created by the International Centre for Pineal Research.">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/site.css">
-<link rel="stylesheet" href="assets/css/design3.css">
+<link rel="stylesheet" href="assets/css/night.css">
 </head>
-<body data-page="home">
+<body data-page="home" class="sky-page">
 <main id="main">
-<section class="hero" aria-label="The range">
-  <div class="wrap hero-in">
-    <h1>The science of your body clock.</h1>
-    <div class="shelf"></div>
-    <div class="now">
-      <div aria-live="polite"><div class="name" id="now-name">Calm</div><div id="now-label">For the evening. 30 gummies</div></div>
-      <div class="step"><button type="button" class="round" data-step="-1" aria-label="Previous product"></button><button type="button" class="round" data-step="1" aria-label="Next product"></button></div>
-      <div class="actions" id="now-act"></div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="wrap">
-    <div class="head"><h2>Made for your evening.</h2></div>
-    <div class="pair">
-      <article style="--tint:#ECECF0"><h3 class="name">Calm</h3><p>1 gummy in the evening. Melatonin-free, and suitable for everyday use.</p><div class="actions"><a class="btn" href="product.html?id=cm">See Calm</a></div><img src="assets/img/spill-cm.webp" alt="Calm jar with honey-coloured pebble gummies beside it" width="1500" height="1200" loading="lazy"></article>
-      <article style="--tint:#ECECF0"><h3 class="name">Sleep</h3><p>1 gummy at bedtime. The Calm formula with 2 mg of melatonin, for occasional use.</p><div class="actions"><a class="btn" href="product.html?id=sl">See Sleep</a></div><img src="assets/img/spill-sl.webp" alt="Sleep jar with lavender pebble gummies beside it" width="1500" height="1200" loading="lazy"></article>
-      <article class="wide" style="--tint:#ECECF0"><div><h3 class="name">Night Repair</h3><p>A powder sachet with glycine, collagen peptides, magnesium and vitamin C. Mix it into warm water at bedtime.</p><div class="actions"><a class="btn" href="product.html?id=nr">See Night Repair</a></div><small>Shown with Calm and Sleep gummies.</small></div><img src="assets/img/spill-nr.webp" alt="Night Repair box and sachet with a few Calm and Sleep gummies" width="1500" height="1200" loading="lazy"></article>
-    </div>
-  </div>
-</section>
-
-<section class="section" style="background:var(--white)">
-  <div class="wrap">
-    <div class="head"><h2>Which one is yours?</h2></div>
-    <table class="cmp"><thead><tr><th></th><th scope="col"><img src="assets/img/bottle-cm-f.webp" alt="" width="720" height="1080" loading="lazy"><a class="name" href="product.html?id=cm" style="text-decoration:none">Calm</a></th><th scope="col"><img src="assets/img/bottle-sl-f.webp" alt="" width="720" height="1080" loading="lazy"><a class="name" href="product.html?id=sl" style="text-decoration:none">Sleep</a></th><th scope="col"><img src="assets/img/bottle-nr-f.webp" alt="" width="720" height="1080" loading="lazy"><a class="name" href="product.html?id=nr" style="text-decoration:none">Night Repair</a></th></tr></thead><tbody><tr><th scope="row">When</th><td>Evening</td><td>Bedtime</td><td>Bedtime</td></tr><tr><th scope="row">How</th><td>1 gummy</td><td>1 gummy</td><td>1 sachet in warm water</td></tr><tr><th scope="row">Melatonin</th><td>None</td><td>2 mg</td><td>None</td></tr><tr><th scope="row">Inside</th><td>L-theanine, saffron extract, vitamin B6</td><td>L-theanine, saffron extract, vitamin B6, melatonin</td><td>Glycine, collagen peptides, magnesium, vitamin C</td></tr><tr><th scope="row">How often</th><td>Everyday use</td><td>Occasional use</td><td><span class="tbc">To be confirmed</span></td></tr><tr><th scope="row">Good to know</th><td>Adults only</td><td>Adults only. Do not drive after taking</td><td>Contains collagen, so it is not vegetarian</td></tr></tbody></table>
-  </div>
-</section>
-
-<section class="section build" style="background:var(--paper)">
-  <div class="wrap">
-    <div class="head"><h2>One jar, 30 evenings.</h2><p class="lead">Planned prices for India. Subscribe and save 15%.</p></div>
-    <div class="plank"></div>
-    <div class="foot"><div class="actions"><div class="tabs" role="group" aria-label="Product" data-who></div><div class="tabs" role="group" aria-label="Number of jars" data-count></div></div><div class="actions"><div class="sum" aria-live="polite"></div><div data-go></div></div></div>
-  </div>
-</section>
-
 <section class="scene" aria-label="From evening to bedtime">
   <div class="pin">
     <div class="lay dusk-sky"></div><div class="lay night-sky"></div><canvas class="lay stars" aria-hidden="true"></canvas>
     <div class="orb sun"></div><div class="orb moon"></div><div class="ground"></div>
     <canvas role="img" aria-label="A Calm jar turns as the sun sets and becomes a Sleep jar at night. The lid lifts and the gummies rise."></canvas>
-    <div class="beat" data-in="0" data-out=".09"><h2>Scroll, and the sun goes down.</h2><p>Your body clock follows the light. So does this page.</p></div>
+    <div class="beat" data-in="0" data-out=".09"><h1>Scroll, and the sun goes down.</h1><p>Your body clock follows the light. So does this page.</p></div>
     <div class="beat" data-in=".09" data-out=".20"><h2 class="name">Calm</h2><p>For the evening. 1 gummy, with no melatonin, suitable for everyday use.</p></div>
     <div class="beat" data-in=".20" data-out=".37"><h2>Every amount is on the back.</h2><p>L-theanine, 200 mg. Saffron extract, 28 mg. Then night falls, and one line is added: melatonin, 2 mg.</p></div>
     <div class="beat" data-in=".38" data-out=".58"><h2 class="name">Sleep</h2><p>For bedtime. 1 gummy, for occasional use. A low dose that supports your natural sleep-wake rhythm.</p></div>
     <div class="beat" data-in=".59" data-out=".82"><h2>30 small gummies.</h2><p>One a night. Planned on a vegan pectin base.</p></div>
-    <div class="beat" data-in=".83" data-out="1"><h2>Good night.</h2><p>Calm and Sleep are planned to launch in India in September 2027.</p><button type="button" class="btn light" data-notify="">Notify me</button></div>
+    <div class="beat" data-in=".83" data-out="1"><h2>Good night.</h2><p>Calm and Sleep are planned to launch in India in September 2027.</p><button type="button" class="btn light" data-notify="sl">Notify me</button></div>
     <div class="clock" aria-hidden="true"><time>18:30</time><span></span></div>
   </div>
 </section>
-<section class="dawn">
-  <div class="wrap"><div class="in"><h2>And then it is morning.</h2><p>Nine more supplements are on the way. Tap a bottle to see it.</p></div></div>
-  <div class="line" data-line="Supplements"></div>
-  <div class="foot"><a class="btn" href="shop.html">See all products</a></div>
-</section>
-<section class="section" style="padding-top:0"><div class="wrap">
-  <div class="head"><h2>Plain on purpose.</h2><p class="lead">L-Theanine and Theanine + CoQ10 are planned as simple vegetarian capsules, 60 to a bottle.</p></div>
-  <div class="real"><img src="assets/img/photo-capsules.webp" alt="White capsules spilling from a white bottle" width="1024" height="683" loading="lazy"><img src="assets/img/photo-tablets.webp" alt="White tablets, close up" width="1024" height="683" loading="lazy"></div>
-  <small>Reference photographs. Our own product photographs will replace these.</small>
-</div></section>
-<section class="section" style="background:var(--white)"><div class="wrap duo"><div class="stage" data-turn="sl"></div><div class="stack"><h2>Turn it around.</h2><p class="lead">Drag the jar, or tap either side of it. The amounts are on the back, and on every product page.</p><a class="btn" href="quality.html">How we approach quality</a></div></div></section>
-<section class="section"><div class="wrap"><div class="head"><h2>Good to know.</h2></div><div class="points" data-points></div></div></section>
+<div class="night dark">
+<section class="section"><div class="wrap"><div class="head"><h2>One for the evening. One for bedtime.</h2></div><div class="pair">
+      <article style="--tint:#E5E3F0"><h3 class="name">Calm</h3><p>1 gummy in the evening. Melatonin-free, and suitable for everyday use.</p><div class="actions"><a class="btn" href="product.html?id=cm">See Calm</a></div><img src="assets/img/spill-cm.webp" alt="Calm jar with amber pebble gummies beside it" width="1500" height="1200" loading="lazy"></article>
+      <article style="--tint:#DCE0EE"><h3 class="name">Sleep</h3><p>1 gummy at bedtime. The Calm formula with 2 mg of melatonin, for occasional use.</p><div class="actions"><a class="btn" href="product.html?id=sl">See Sleep</a></div><img src="assets/img/spill-sl.webp" alt="Sleep jar with lavender pebble gummies beside it" width="1500" height="1200" loading="lazy"></article>
+    </div></div></section>
+<section class="section" style="padding-top:0"><div class="wrap"><div class="head"><h2>Which one is yours?</h2></div><table class="cmp"><thead><tr><th></th><th scope="col"><img src="assets/img/bottle-cm-f.webp" alt="" width="720" height="1080" loading="lazy"><a class="name" href="product.html?id=cm" style="text-decoration:none">Calm</a></th><th scope="col"><img src="assets/img/bottle-sl-f.webp" alt="" width="720" height="1080" loading="lazy"><a class="name" href="product.html?id=sl" style="text-decoration:none">Sleep</a></th><th scope="col"><img src="assets/img/bottle-nr-f.webp" alt="" width="720" height="1080" loading="lazy"><a class="name" href="product.html?id=nr" style="text-decoration:none">Night Repair</a></th></tr></thead><tbody><tr><th scope="row">When</th><td>Evening</td><td>Bedtime</td><td>Bedtime</td></tr><tr><th scope="row">How</th><td>1 gummy</td><td>1 gummy</td><td>1 sachet in warm water</td></tr><tr><th scope="row">Melatonin</th><td>None</td><td>2 mg</td><td>None</td></tr><tr><th scope="row">Inside</th><td>L-theanine, saffron extract, vitamin B6</td><td>L-theanine, saffron extract, vitamin B6, melatonin</td><td>Glycine, collagen peptides, magnesium, vitamin C</td></tr><tr><th scope="row">How often</th><td>Everyday use</td><td>Occasional use</td><td><span class="tbc">To be confirmed</span></td></tr><tr><th scope="row">Good to know</th><td>Adults only</td><td>Adults only. Do not drive after taking</td><td>Contains collagen, so it is not vegetarian</td></tr></tbody></table></div></section>
+<section class="section build night" style="padding-top:0"><div class="wrap"><div class="head"><h2>One jar, 30 evenings.</h2><p class="lead">Planned prices for India. Subscribe and save 15%.</p></div><div class="plank"></div>
+    <div class="foot"><div class="actions"><div class="tabs" role="group" aria-label="Product" data-who></div><div class="tabs" role="group" aria-label="Number of jars" data-count></div></div><div class="actions"><div class="sum" aria-live="polite"></div><div data-go></div></div></div></div></section>
+</div>
+<section class="dawn"><div class="wrap"><div class="in"><h2>And then it is morning.</h2><p>After Calm and Sleep, we plan to bring two capsules to the range.</p></div><div class="grid" data-only="Capsules"></div></div></section>
+<section class="section" style="padding-top:0"><div class="wrap duo"><div class="stage rise" data-turn="sl"></div><div class="stack"><h2>Turn the jar around.</h2><p class="lead">The amounts are on the back, and on every product page. You can see exactly what is in each gummy before you buy.</p><a class="btn" href="quality.html">How we approach quality</a></div></div></section>
 </main>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/site.js"></script>
-<script src="assets/js/scene.js"></script>
+<script src="assets/js/night.js"></script>
 </body>
 </html>
