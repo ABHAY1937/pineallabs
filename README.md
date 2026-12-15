@@ -1,9 +1,9 @@
-# Pineal Labs, Design 3 (Design 1 + the scroll animation from Design 2)
-Open `index.html`. No internet needed.
+# Pineal Labs website prototype
+Static, no build step. Open `index.html`.
 
-- Products, prices, and the "Good to know" points: `assets/js/data.js` (`points` is the list near the end).
-- Clicking a bottle on the home page opens its product page. Selling points: the `sell` lists in `data.js`.
-- Bottles turn using 62 pictures each (14 are extra angles near the front, for the glide) in `assets/spin`. The scroll scene uses 120 pictures in `assets/seq`.
-- `selling: false` keeps the site on email sign-up only. Forms are demos; nothing is sent.
-- Real photographs (CC0, free for commercial use):
-  capsules https://www.rawpixel.com/image/5927214 and tablets https://www.rawpixel.com/image/6021414
+- `assets/js/data.js`: every product, price (`packs`), colour and status. Edit here first.
+- `assets/js/site.js`: shared header, footer, bag and interactions.
+- `assets/css/site.css`: design system. Fraunces is used only for product names, as on the label.
+- Dashed-underlined text (`.tbc`) is waiting for confirmed information.
+
+`selling: false` in data.js keeps the site on email sign-up only. Sign-up and contact are demos; nothing is sent.
