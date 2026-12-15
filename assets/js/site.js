@@ -125,7 +125,7 @@
     if (still.matches || !push) return land(p);
     view.classList.add('arrive'); view.style.opacity = 0;
     const spot = $('.spin', view), to = spot.getBoundingClientRect(); spot.style.visibility = 'hidden';
-    const fly = glide(p.id, src, from, to, side, 1120, t => { view.style.opacity = smooth(t / .44); }); el.style.visibility = 'hidden';
+    const fly = glide(p.id, src, from, to, side, 900, t => { view.style.opacity = smooth(t / .44); }); el.style.visibility = 'hidden';
     const end = await fly; await $('img', spot).decode().catch(() => {});
     spot.style.visibility = ''; el.style.visibility = ''; land(p); requestAnimationFrame(() => requestAnimationFrame(end));
   };
@@ -137,7 +137,7 @@
     home.style.display = ''; scrollTo({ top: y, behavior: 'instant' }); settle.forEach(f => f()); document.title = title;
     if (seen) {
       spot.style.visibility = 'hidden'; const to = src.getBoundingClientRect(); el.style.visibility = 'hidden';
-      const end = await glide(v.dataset.id, $('img', spot), from, to, -1, 900, t => { v.style.opacity = 1 - smooth(t / .6); });
+      const end = await glide(v.dataset.id, $('img', spot), from, to, -1, 720, t => { v.style.opacity = 1 - smooth(t / .6); });
       el.style.visibility = ''; requestAnimationFrame(() => requestAnimationFrame(end));
     } else if (!still.matches) await v.animate({ opacity: [1, 0] }, { duration: 350, easing: 'ease', fill: 'forwards' }).finished;
     v.remove(); view = null; busy = false; history.scrollRestoration = 'auto'; el.focus({ preventScroll: true });

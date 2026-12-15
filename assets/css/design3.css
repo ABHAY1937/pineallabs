@@ -61,7 +61,7 @@
 @media(min-width:901px){.pv.over .buy .stack{top:calc(100px - var(--hdr))}} /* same spot while gliding and after landing */
 .sell{display:grid;gap:11px;width:100%}.sell li{display:flex;gap:12px;align-items:flex-start;line-height:1.4}.sell svg{flex:none;margin-top:2px;color:var(--forest)}
 @keyframes come{from{opacity:0;transform:translateY(8px)}}
-.arrive .buy .stack>*,.arrive .sell li,.arrive .stage .tabs,.arrive .stage .round{animation:come 1s cubic-bezier(.16,.8,.2,1) calc(.45s + var(--k,0)*.07s) both}
+.arrive .buy .stack>*,.arrive .sell li,.arrive .stage .tabs,.arrive .stage .round{animation:come .8s cubic-bezier(.16,.8,.2,1) calc(.36s + var(--k,0)*.056s) both}
 .arrive .buy .stack>.sell{animation:none}.arrive .sell li{--k:1}.arrive .sell li:nth-child(2){--k:2}.arrive .sell li:nth-child(3){--k:3}
 .arrive .buy .stack>:nth-child(3){--k:4}.arrive .buy .stack>:nth-child(4){--k:5}.arrive .buy .stack>:nth-child(5){--k:6}.arrive .buy .stack>:nth-child(n+6){--k:7}
 .arrive .stage .tabs,.arrive .stage .round{animation-name:fade;--k:7}@keyframes fade{from{opacity:0}}
